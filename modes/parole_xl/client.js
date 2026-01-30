@@ -223,7 +223,7 @@ function startTimer(seconds) {
         el.innerText = t;
 
         // Play tick sound in last 10 seconds
-        if (t <= 10 && t > 0 && audioTick) {
+        if (t <= 7 && t > 0 && audioTick) {
             audioTick.currentTime = 0;
             audioTick.play().catch(e => console.log('Audio play failed:', e));
         }
@@ -452,3 +452,4 @@ document.addEventListener('keydown', (e) => {
         else if (/^[A-Z]$/.test(key)) handleInput(key);
     }
 });
+
