@@ -232,10 +232,13 @@
         height: 150px;
         /* Short list on mobile */
         border: 1px solid #444;
+        display: none;
+        /* Hide sidebar on mobile to save space */
     }
 
     .game-content-area {
         width: 100%;
+        gap: 10px;
     }
 
     .game-header-card {
@@ -253,7 +256,75 @@
         min-width: 30px;
     }
 }
+
+/* Mobile Fixes for Keyboard */
+@media screen and (max-width: 600px) {
+    .main-layout-split {
+        padding: 5px;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    .game-content-area {
+        height: 100%;
+        justify-content: space-between;
+        padding-bottom: env(safe-area-inset-bottom, 10px);
+    }
+
+    #grid-wrapper {
+        flex: 1;
+        max-height: none;
+        margin-bottom: 5px;
+    }
+
+    .box {
+        width: 42px;
+        height: 42px;
+        font-size: 1.6rem;
+    }
+
+    #keyboard-container {
+        width: 100%;
+        max-width: 100%;
+        padding: 5px;
+        gap: 4px;
+        /* Force stick to bottom if needed, or rely on flex */
+    }
+
+    .key {
+        height: 40px;
+        min-width: unset;
+        flex: 1;
+        margin: 1px;
+        font-size: 0.9rem;
+    }
+}
+
+@media screen and (max-width: 380px) {
+    .box {
+        width: 36px;
+        height: 36px;
+        font-size: 1.4rem;
+    }
+
+    .key {
+        height: 35px;
+        font-size: 0.8rem;
+    }
+}
+
 /* COLOR OVERRIDES */
-.box.correct-position { background-color: #6aaa64 !important; border-color: #6aaa64 !important; }
-.box.wrong-position { background-color: #c9b458 !important; border-color: #c9b458 !important; }
-.box.not-in-word { background-color: #3a3a3c !important; border-color: #3a3a3c !important; }
+.box.correct-position {
+    background-color: #6aaa64 !important;
+    border-color: #6aaa64 !important;
+}
+
+.box.wrong-position {
+    background-color: #c9b458 !important;
+    border-color: #c9b458 !important;
+}
+
+.box.not-in-word {
+    background-color: #3a3a3c !important;
+    border-color: #3a3a3c !important;
+}

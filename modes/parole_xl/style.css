@@ -38,6 +38,8 @@ body {
     align-items: center;
     padding: 20px;
     position: relative;
+    /* ensure padding for mobile */
+    padding-bottom: env(safe-area-inset-bottom, 20px);
 }
 
 /* Screens */
@@ -72,6 +74,7 @@ h1 {
     margin-bottom: 2rem;
     color: var(--primary-color);
     text-shadow: 0 0 10px rgba(106, 170, 100, 0.5);
+    text-align: center;
 }
 
 h2 {
@@ -168,6 +171,7 @@ button.secondary {
     background: rgba(0, 0, 0, 0.3);
     border-radius: 10px;
     margin-bottom: 20px;
+    flex-shrink: 0;
 }
 
 #timer {
@@ -182,6 +186,7 @@ button.secondary {
     flex: 1;
     width: 100%;
     overflow-y: auto;
+    margin-bottom: 10px;
 }
 
 #grid-container {
@@ -233,6 +238,7 @@ button.secondary {
     flex-direction: column;
     gap: 8px;
     margin-top: auto;
+    flex-shrink: 0;
 }
 
 .row {
@@ -251,6 +257,10 @@ button.secondary {
     cursor: pointer;
     font-weight: bold;
     user-select: none;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .key.big {
@@ -376,6 +386,79 @@ button.secondary {
     transform: scale(1.05);
     box-shadow: 0 0 15px rgba(0, 180, 216, 0.5);
 }
+
+/* Mobile Responsive */
+@media screen and (max-width: 600px) {
+    #app {
+        padding: 10px;
+        padding-bottom: env(safe-area-inset-bottom, 10px);
+    }
+
+    h1 {
+        font-size: 2rem;
+    }
+
+    .form-group {
+        max-width: 100%;
+    }
+
+    .row {
+        flex-direction: column;
+    }
+
+    /* Adjust Game Header */
+    #game-header {
+        padding: 8px 15px;
+        margin-bottom: 10px;
+        font-size: 0.9rem;
+    }
+
+    /* Resize Grid Boxes */
+    .box {
+        width: 40px;
+        height: 40px;
+        font-size: 1.4rem;
+    }
+
+    /* Resize Keyboard */
+    #keyboard {
+        gap: 4px;
+    }
+
+    .key {
+        height: 45px;
+        padding: 0;
+        font-size: 0.9rem;
+    }
+
+    .row {
+        gap: 3px;
+    }
+
+    /* Hide Opponent Status on Mobile (or make it toggleable/smaller) */
+    #opponent-status {
+        display: none;
+        /* For now simple hide to avoid clutter */
+    }
+
+    .modal-content {
+        padding: 20px;
+    }
+}
+
+@media screen and (max-width: 380px) {
+    .box {
+        width: 34px;
+        height: 34px;
+        font-size: 1.2rem;
+    }
+
+    .key {
+        height: 38px;
+        font-size: 0.8rem;
+    }
+}
+
 
 /* Emoji Reaction Panel */
 #emoji-panel {
