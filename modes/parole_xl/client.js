@@ -23,11 +23,18 @@ const endScreen = document.getElementById('end-screen');
 // Audio Elements
 let audioWin, audioMyTurn, audioTick;
 
+// Emoji Reactions
+let myNickname = '';
+let playerNicknames = {}; // Map of playerId -> nickname
+
 // Initialize audio after DOM loads
 window.addEventListener('DOMContentLoaded', () => {
     audioWin = document.getElementById('audio-win');
     audioMyTurn = document.getElementById('audio-myturn');
     audioTick = document.getElementById('audio-tick');
+
+    // Initialize emoji reaction buttons
+    initEmojiReactions();
 });
 
 // --- NAVIGATION ---
@@ -95,6 +102,15 @@ socket.on('roomCreated', (data) => {
 socket.on('playerJoined', (data) => {
     // data.players is array
     updatePlayerList(data.players);
+
+    // Update nickname map for emoji reactions
+    data.players.forEach(p => {
+        playerNicknames[p.id] = p.nickname;
+        if (p.id === myId) {
+            myNickname = p.nickname;
+        }
+    });
+
     if (!isHost && !currentRoom) {
         // I just joined
         currentRoom = document.getElementById('room-code-input').value.toUpperCase(); // Simplification
@@ -218,13 +234,15 @@ function startTimer(seconds) {
     let t = seconds;
     const el = document.getElementById('timer');
     el.innerText = t;
+    let tickPlayed = false; // Flag to ensure tick plays only once
     timerInterval = setInterval(() => {
         t--;
         el.innerText = t;
 
-        // Play tick sound in last 10 seconds
-        if (t <= 7 && t > 0 && audioTick) {
-            audioTick.currentTime = 7;
+        // Play tick sound at exactly 7 seconds before timeout (38 seconds for 45s timer)
+        if (t === 7 && !tickPlayed && audioTick) {
+            tickPlayed = true;
+            audioTick.currentTime = 0;
             audioTick.play().catch(e => console.log('Audio play failed:', e));
         }
 
@@ -453,4 +471,70 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
+// --- EMOJI REACTIONS ---
 
+function initEmojiReactions() {
+    const emojiButtons = document.querySelectorAll('.emoji-button');
+    emojiButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const emoji = btn.getAttribute('data-emoji');
+            sendEmojiReaction(emoji);
+        });
+    });
+}
+
+function sendEmojiReaction(emoji) {
+    // Create floating animation locally
+    createFloatingEmoji(emoji);
+
+    // Send to server to broadcast to other players
+    socket.emit('emojiReaction', { emoji, roomCode: currentRoom });
+}
+
+function createFloatingEmoji(emoji) {
+    const floatingEmoji = document.createElement('div');
+    floatingEmoji.className = 'floating-emoji';
+    floatingEmoji.textContent = emoji;
+
+    // Random horizontal position near the emoji panel
+    const randomX = window.innerWidth - 100 - Math.random() * 50;
+    const randomY = window.innerHeight - 100 - Math.random() * 100;
+
+    floatingEmoji.style.left = randomX + 'px';
+    floatingEmoji.style.top = randomY + 'px';
+
+    document.body.appendChild(floatingEmoji);
+
+    // Remove after animation completes
+    setTimeout(() => {
+        floatingEmoji.remove();
+    }, 3000);
+}
+
+function displayReaction(emoji, playerName) {
+    const reactionsDisplay = document.getElementById('emoji-reactions-display');
+
+    const reactionItem = document.createElement('div');
+    reactionItem.className = 'reaction-item';
+    reactionItem.innerHTML = `
+        <span class="emoji">${emoji}</span>
+        <span class="player-name">${playerName}</span>
+    `;
+
+    reactionsDisplay.appendChild(reactionItem);
+
+    // Remove after 3 seconds
+    setTimeout(() => {
+        reactionItem.remove();
+    }, 3000);
+}
+
+// Socket event for receiving emoji reactions from other players
+socket.on('emojiReaction', (data) => {
+    // data: { emoji, playerId, playerName }
+    if (data.playerId !== myId) {
+        // Display reaction from other player
+        displayReaction(data.emoji, data.playerName);
+        createFloatingEmoji(data.emoji);
+    }
+});

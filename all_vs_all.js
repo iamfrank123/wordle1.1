@@ -187,6 +187,17 @@ document.addEventListener('DOMContentLoaded', () => {
         generateGrid();
         generateKeyboard();
         updateLiveStandings(data.players); // Initial standings (0 dots)
+
+        // Initialize emoji reactions
+        initEmojiReactions();
+
+        // Track player nicknames for emoji reactions
+        data.players.forEach(p => {
+            playerNicknames[p.id] = p.nickname;
+            if (p.id === socket.id) {
+                myNickname = p.nickname;
+            }
+        });
     });
 
     socket.on('guessResult', (data) => {
@@ -415,5 +426,77 @@ document.addEventListener('DOMContentLoaded', () => {
             livePlayerList.appendChild(li);
         });
     }
+
+    // --- EMOJI REACTIONS ---
+
+    let myNickname = '';
+    let playerNicknames = {}; // Map of playerId -> nickname
+
+    function initEmojiReactions() {
+        const emojiButtons = document.querySelectorAll('.emoji-button');
+        emojiButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const emoji = btn.getAttribute('data-emoji');
+                sendEmojiReaction(emoji);
+            });
+        });
+    }
+
+    function sendEmojiReaction(emoji) {
+        // Create floating animation locally
+        createFloatingEmoji(emoji);
+
+        // Send to server to broadcast to other players
+        socket.emit('emojiReactionAllVsAll', { emoji, roomId });
+    }
+
+    function createFloatingEmoji(emoji) {
+        const floatingEmoji = document.createElement('div');
+        floatingEmoji.className = 'floating-emoji';
+        floatingEmoji.textContent = emoji;
+
+        // Random horizontal position near the emoji panel
+        const randomX = window.innerWidth - 100 - Math.random() * 50;
+        const randomY = window.innerHeight - 100 - Math.random() * 100;
+
+        floatingEmoji.style.left = randomX + 'px';
+        floatingEmoji.style.top = randomY + 'px';
+
+        document.body.appendChild(floatingEmoji);
+
+        // Remove after animation completes
+        setTimeout(() => {
+            floatingEmoji.remove();
+        }, 3000);
+    }
+
+    function displayReaction(emoji, playerName) {
+        const reactionsDisplay = document.getElementById('emoji-reactions-display');
+
+        const reactionItem = document.createElement('div');
+        reactionItem.className = 'reaction-item';
+        reactionItem.innerHTML = `
+            <span class="emoji">${emoji}</span>
+            <span class="player-name">${playerName}</span>
+        `;
+
+        reactionsDisplay.appendChild(reactionItem);
+
+        // Remove after 3 seconds
+        setTimeout(() => {
+            reactionItem.remove();
+        }, 3000);
+    }
+
+
+    // Socket event for receiving emoji reactions from other players
+    socket.on('emojiReactionAllVsAll', (data) => {
+        // data: { emoji, playerId, playerName }
+        if (data.playerId !== socket.id) {
+            // Display reaction from other player
+            displayReaction(data.emoji, data.playerName);
+            createFloatingEmoji(data.emoji);
+        }
+    });
 
 });

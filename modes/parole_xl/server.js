@@ -310,6 +310,24 @@ function initParoleXL(ioMain) {
             return res;
         }
 
+        // Emoji Reactions
+        socket.on('emojiReaction', ({ emoji, roomCode }) => {
+            const room = rooms[roomCode];
+            if (!room) return;
+
+            const player = room.players.find(p => p.id === socket.id);
+            const playerName = player ? player.nickname : 'Unknown';
+
+            // Broadcast to all players in the room
+            io.to(roomCode).emit('emojiReaction', {
+                emoji,
+                playerId: socket.id,
+                playerName
+            });
+
+            console.log(`[PAROLE-XL] ${playerName} sent emoji ${emoji} in room ${roomCode}`);
+        });
+
         // Rematch / Next Round
         socket.on('nextRound', (configUpdate) => {
             const roomCode = socket.roomId;

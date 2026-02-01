@@ -12,7 +12,7 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 if (typeof io === 'undefined') {
-    alert("Errore: Socket.io non caricato! Assicurati di avviare il server con 'node server.js' e di accedere a http://localhost:3000");
+    alert("Errore: Socket.io non caricato! Assicurati di:\n1. Avviare il server con 'npm start'\n2. Cancellare il Service Worker (F12 → Application → Service Workers → Unregister)\n3. Ricaricare la pagina con Ctrl+Shift+R");
     throw new Error("Socket.io not found");
 }
 const socket = io();
